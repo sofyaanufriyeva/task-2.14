@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Каталог ресурсов</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+  <h1>Каталог ресурсов</h1>
+
+  <form action="#" class="form">
+    <div class="form__input-wrapper">
+      <label class="form__label" for="title">Название</label>
+      <input class="form__field" id="title" type="text" placeholder="Введите название">
+      <span class="form__error-text"></span>
+    </div>
+    <div class="form__input-wrapper">
+      <label class="form__label" for="category">Категория</label>
+      <input class="form__field" id="category" type="text" placeholder="Введите название категории">
+      <span class="form__error-text"></span>
+    </div>
+    <div class="form__input-wrapper">
+      <label class="form__label" for="link">Ссылка</label>
+      <input class="form__field" id="link" type="url" placeholder="Введите url адрес">
+      <span class="form__error-text"></span>
+    </div>
+    <button class="form__button" type="submit">Создать карточку</button>
+  </form>
+
+  <button class="delete__users-cards" type="button">Удалить пользовательские карточки</button>
+  <select class="select-group" name="category" id="category-select">
+    <option value="all" selected>Все категории</option>
+    <option value="html">HTML</option>
+    <option value="css">CSS</option>
+    <option value="javascript">JavaScript</option>
+    <option value="react">React</option>
+  </select>
+  <select name="sort" id="sort" class="sort-group">
+    <option value="all-cards" selected>По умолчанию</option>
+    <option value="alphabet">По названию</option>
+    <option value="liked">Сначала понравившиеся</option>
+  </select>
+  <div class="seacrh-wrapper">
+    <label class="search-label" for="search">Поиск</label>
+    <input type="search" class="seacrh-field" placeholder="Введите название">
+    <button class="seacrh-btn" type="button">Найти</button>
+  </div>
+  <p class="total-cards"></p>
+
+  <div class="resources"></div>
+
+  <script src="index.js"></script>
+</body>
+</html>
