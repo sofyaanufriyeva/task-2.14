@@ -66,6 +66,30 @@ function isValidHttpUrl(urlLink) {
     }
 }
 
+/* ------------------------------------------------------------
+   6а. ПРОВЕРКА ДУБЛИКАТОВ: один и тот же ресурс не добавляем дважды
+   Ресурс считается тем же, если совпали название и адрес
+   (после нормализации: регистр, лишние пробелы, слэш в конце адреса)
+   ------------------------------------------------------------ */
+
+function normalizeText(text) {
+    return String(text).trim().replace(/\s+/g, ' ').toLocaleLowerCase()
+}
+
+function normalizeUrl(urlLink) {
+    try {
+        const parsed = new URL(urlLink)
+        const path = parsed.pathname.replace(/\/+$/, '')
+        return `${parsed.protocol}//${parsed.host}${path}${parsed.search}`.toLocaleLowerCase()
+    } catch {
+        return String(urlLink).trim().toLocaleLowerCase()
+    }
+}
+
+function getResourceKey(title, urlLink) {
+    return `${normalizeText(title)}|${normalizeUrl(urlLink)}`
+}
+
 const deleteUsersBtn = document.querySelector('.delete__users-cards')
 deleteUsersBtn.addEventListener('click', () => {
     localStorage.removeItem(storageKey)
@@ -103,6 +127,14 @@ form.addEventListener('submit', (event) => {
     }
 
     if (!isValid) {
+        return
+    }
+
+    const newKey = getResourceKey(totalTitle, urlLink)
+    const isDuplicate = resources.some(item => getResourceKey(item.title, item.url) === newKey)
+
+    if (isDuplicate) {
+        showError(errorTitle, 'Такой ресурс уже есть в каталоге')
         return
     }
 
@@ -192,6 +224,11 @@ function renderResources(items, container) {
 }
 
 const container = document.querySelector('.resources')
+
+/* ============================================================
+   10. ЧТО ПОКАЗАТЬ: фильтр -> поиск -> сортировка
+   Список для показа строится ЗАНОВО из resources при каждом действии
+   ============================================================ */
 
 function sortResources(list) {
     if (selectedSort === 'alphabet') {
@@ -304,17 +341,24 @@ function handleSearch() {
 searchBtn.addEventListener('click', handleSearch)
 
 loadResources().then(data => {
-    resources = [...data, ...takeUsersCards()]
+    const knownKeys = new Set(data.map(item => getResourceKey(item.title, item.url)))
+    const uniqueUserCards = takeUsersCards().filter(item => {
+        const key = getResourceKey(item.title, item.url)
+        if (knownKeys.has(key)) {
+            return false
+        }
+        knownKeys.add(key)
+        return true
+    })
 
-    // категория
+    resources = [...data, ...uniqueUserCards]
+
     selectedCategory = readSavedCategory()
     categorySelect.value = selectedCategory
 
-    // поиск
     searchQuery = sessionStorage.getItem(searchStorageKey) ?? ''
     searchField.value = searchQuery
 
-    // сортировка (только если такой пункт есть в списке)
     const savedSort = sessionStorage.getItem(sortStorageKey)
     const sortExists = Array.from(sortSelect.options).some(option => option.value === savedSort)
     selectedSort = sortExists ? savedSort : 'all-cards'
